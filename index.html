@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>যুব কম্পিউটার একাডেমী</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s, color 0.5s;
+        }
+        .dark-mode {
+            background-color: #121212;
+            color: #E0E0E0;
+        }
+        .light-mode {
+            background-color: #F3F4F6;
+            color: #1F2937;
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 1s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .floating-text {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #fff;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Custom file input styling */
+        .file-input-wrapper {
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+        .file-input-wrapper input[type="file"] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+        }
+        .file-input-wrapper .file-input-button {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+        .file-input-wrapper .file-input-button:active {
+            transform: scale(0.95);
+        }
+        .file-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .file-preview {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            border: 2px solid;
+        }
+        .relative-container {
+            position: relative;
+        }
+    </style>
+</head>
+<body class="light-mode">
+
+    <!-- Main Container -->
+    <div id="main-container" class="min-h-screen flex flex-col items-center justify-center p-4">
+        
+        <!-- Theme Toggle Button -->
+        <div class="absolute top-4 right-4">
+            <label for="theme-toggle" class="flex items-center cursor-pointer">
+                <div class="relative">
+                    <input type="checkbox" id="theme-toggle" class="sr-only">
+                    <div class="block bg-gray-600 w-14 h-8 rounded-full"></div>
+                    <div class="dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition transform peer-checked:translate-x-6 peer-checked:bg-yellow-300"></div>
+                </div>
+            </label>
+        </div>
+
+        <!-- Page Content -->
+        <div id="page-content" class="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-xl shadow-xl p-8 transition-all duration-500">
+            <!-- Pages will be injected here -->
+        </div>
+
+    </div>
+
+    <!-- Message Box for Alerts (No alert() or confirm()) -->
+    <div id="message-box" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-700 p-8 rounded-xl shadow-2xl max-w-sm w-full text-center">
+            <p id="message-text" class="text-lg font-semibold dark:text-gray-200"></p>
+            <button id="message-ok-button" class="mt-4 px-6 py-2 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 transition">ঠিক আছে</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const mainContainer = document.getElementById('main-container');
+        const pageContent = document.getElementById('page-content');
+        const themeToggle = document.getElementById('theme-toggle');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+        const messageOkButton = document.getElementById('message-ok-button');
+
+        // State variables
+        let currentPage = 1;
+        
+        // Function to show custom message box
+        function showMessage(message) {
+            messageText.innerText = message;
+            messageBox.classList.remove('hidden');
+            messageBox.classList.add('flex');
+        }
+
+        messageOkButton.addEventListener('click', () => {
+            messageBox.classList.remove('flex');
+            messageBox.classList.add('hidden');
+        });
+
+        // Theme Toggle Logic
+        
+
+        // Page Navigation
+        function renderPage() {
+            pageContent.innerHTML = '';
+            pageContent.className = 'w-full max-w-2xl rounded-xl shadow-xl p-8 transition-all duration-500 ' + (themeToggle.checked ? 'bg-gray-800' : 'bg-white');
+
+            switch (currentPage) {
+                case 1:
+                    renderPage1();
+                    break;
+                case 2:
+                    renderPage2();
+                    break;
+                case 3:
+                    renderPage3();
+                    break;
+                case 4:
+                    renderPage4();
+                    break;
+            }
+        }
+
+        // --- Page 1: Home/Course Selection ---
+        function renderPage1() {
+            const courses = [
+                { name: 'ADCA', icon: 'https://placehold.co/40x40/f1f5f9/1f2937?text=ADCA' },
+                { name: 'HTML', icon: 'https://placehold.co/40x40/f1f5f9/1f2937?text=HTML' },
+                { name: 'CSS', icon: 'https://placehold.co/40x40/f1f5f9/1f2937?text=CSS' },
+                { name: 'PHOTOSHOP', icon: 'https://placehold.co/40x40/f1f5f9/1f2937?text=PS' },
+                { name: 'TALLY', icon: 'https://placehold.co/40x40/f1f5f9/1f2937?text=TALLY' },
+                { name: 'VIDEO EDITING', icon: 'https://placehold.co/40x40/f1f5f9/1f2937?text=VIDEO' },
+                { name: 'MS OFFICE', icon: 'https://placehold.co/40x40/f1f5f9/1f2937?text=OFFICE' }
+            ];
+
+            const page1Content = `
+                <div class="flex flex-col items-center text-center animate-fade-in-up">
+                    <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 floating-text text-blue-600 dark:text-blue-400">
+                        যুব কম্পিউটার একাডেমী
+                    </h1>
+                    <p class="text-lg mb-8 text-gray-700 dark:text-gray-300">আমাদের অফিসিয়াল ওয়েবসাইটে স্বাগতম। আপনি এখান থেকে যেকোনো কোর্সে যোগ দিতে পারেন। আমাদের কোর্সগুলো নিচে দেওয়া হলো।</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 w-full">
+                        ${courses.map(course => `
+                            <button class="course-button flex flex-col items-center justify-center p-4 rounded-lg shadow-md bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300 transform hover:scale-105" data-course="${course.name}">
+                                <img src="${course.icon}" alt="${course.name} icon" class="w-10 h-10 mb-2 rounded-full">
+                                <span class="font-semibold text-sm sm:text-base">${course.name}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            pageContent.innerHTML = page1Content;
+            
+            document.querySelectorAll('.course-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    currentPage = 2;
+                    renderPage();
+                });
+            });
+        }
+
+        // --- Page 2: Document Upload ---
+        function renderPage2() {
+            const page2Content = `
+                <div class="flex flex-col items-center text-center animate-fade-in-up">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-4">অভিনন্দন! এটি আপনার নূন্যতম যোগ্যতা:</h2>
+                    <ul class="text-left text-gray-700 dark:text-gray-300 mb-6 space-y-2">
+                        <li>• ১ কপি আধার কার্ড</li>
+                        <li>• ১ কপি জন্ম সনদ</li>
+                        <li>• ২ কপি পাসপোর্ট সাইজের ছবি</li>
+                    </ul>
+                    <p class="text-sm italic text-gray-500 dark:text-gray-400 mb-6">চিন্তা করবেন না, আপনার ব্যক্তিগত তথ্য সম্পূর্ণ নিরাপদ।</p>
+                    <div class="relative-container w-full flex flex-col items-center">
+                        <label for="file-upload" class="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-xl cursor-pointer bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300">
+                            <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM5 8a1 1 0 011-1h1a1 1 0 011 1v1h1a1 1 0 011 1v1a1 1 0 01-1 1h-1v1a1 1 0 01-1 1H6a1 1 0 01-1-1v-1H4a1 1 0 01-1-1v-1a1 1 0 011-1h1V8zM14 10a1 1 0 01-1-1h-1a1 1 0 01-1-1V8a1 1 0 011-1h1a1 1 0 011 1v1h1a1 1 0 011 1v1a1 1 0 01-1 1h-1v-1z"></path></svg>
+                            <span class="mt-2 text-base font-semibold">ফাইল আপলোড করতে এখানে ক্লিক করুন</span>
+                        </label>
+                        <input id="file-upload" type="file" multiple class="hidden" accept="image/*, .pdf, .doc, .docx" />
+                    </div>
+                    <div id="file-preview-container" class="file-preview-container"></div>
+                    <button id="next-page-button" class="mt-8 px-8 py-3 bg-blue-500 text-white font-bold rounded-full shadow-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105">পরবর্তী ধাপ</button>
+                </div>
+            `;
+            pageContent.innerHTML = page2Content;
+
+            const fileUpload = document.getElementById('file-upload');
+            const filePreviewContainer = document.getElementById('file-preview-container');
+            const nextPageButton = document.getElementById('next-page-button');
+
+            fileUpload.addEventListener('change', (event) => {
+                filePreviewContainer.innerHTML = '';
+                const files = event.target.files;
+                if (files) {
+                    Array.from(files).forEach(file => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.className = 'file-preview border-blue-500';
+                            img.alt = file.name;
+                            filePreviewContainer.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+            });
+
+            nextPageButton.addEventListener('click', () => {
+                const files = fileUpload.files;
+                if (files.length === 0) {
+                    showMessage("দয়া করে প্রয়োজনীয় ফাইল আপলোড করুন।");
+                } else {
+                    currentPage = 3;
+                    renderPage();
+                }
+            });
+        }        // --- Page 3: Registration Form ---
+        function renderPage3() {
+            const years = Array.from({length: 301}, (_, i) => 1900 + i); // 1900 to 2200
+            const days = Array.from({length: 31}, (_, i) => i + 1);
+            const months = [
+                "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+                "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+            ];
+            const genders = ["Male", "Female", "Gay", "Lesbian"];
+
+            const page3Content = `
+                <form id="registration-form" class="flex flex-col gap-6 animate-fade-in-up">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-2 text-center">এখানে আপনার ফর্মটি রয়েছে</h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="name" class="block font-semibold mb-1">নাম:</label>
+                            <input type="text" id="name" name="name" class="w-full p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="আপনার নাম">
+                        </div>
+                        <div>
+                            <label for="father-name" class="block font-semibold mb-1">বাবার নাম:</label>
+                            <input type="text" id="father-name" name="father-name" class="w-full p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="বাবার নাম">
+                        </div>
+                        <div>
+                            <label for="mother-name" class="block font-semibold mb-1">মায়ের নাম:</label>
+                            <input type="text" id="mother-name" name="mother-name" class="w-full p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="মায়ের নাম">
+                        </div>
+                        <div>
+                            <label for="religion" class="block font-semibold mb-1">ধর্ম:</label>
+                            <input type="text" id="religion" name="religion" class="w-full p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="আপনার ধর্ম">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="dob" class="block font-semibold mb-1">জন্ম তারিখ:</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <select id="dob-day" class="p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">দিন</option>
+                                ${days.map(day => `<option value="${day}">${day}</option>`).join('')}
+                            </select>
+                            <select id="dob-month" class="p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">মাস</option>
+                                ${months.map((month, index) => `<option value="${index + 1}">${month}</option>`).join('')}
+                            </select>
+                            <select id="dob-year" class="p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">বছর</option>
+                                ${years.map(year => `<option value="${year}">${year}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="gender" class="block font-semibold mb-1">লিঙ্গ:</label>
+                        <select id="gender" name="gender" class="w-full p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">নির্বাচন করুন</option>
+                            ${genders.map(gender => `<option value="${gender.toLowerCase()}">${gender}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="address" class="block font-semibold mb-1">ঠিকানা:</label>
+                        <textarea id="address" name="address" rows="3" class="w-full p-3 rounded-lg border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="আপনার সম্পূর্ণ ঠিকানা"></textarea>
+                    </div>
+
+                    <p class="text-sm italic text-red-500 text-center">নোট: দয়া করে আপনার বানান আবার পরীক্ষা করুন।</p>
+                    <button type="submit" class="w-full py-3 bg-green-500 text-white font-bold rounded-full shadow-lg hover:bg-green-600 transition-all duration-300 transform hover:scale-105">জমা দিন</button>
+                </form>
+            `;
+            pageContent.innerHTML = page3Content;
+
+            document.getElementById('registration-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const form = e.target;
+                const name = form.querySelector('#name').value.trim();
+                const fatherName = form.querySelector('#father-name').value.trim();
+                const motherName = form.querySelector('#mother-name').value.trim();
+                const religion = form.querySelector('#religion').value.trim();
+                const dobDay = form.querySelector('#dob-day').value;
+                const dobMonth = form.querySelector('#dob-month').value;
+                const dobYear = form.querySelector('#dob-year').value;
+                const gender = form.querySelector('#gender').value;
+                const address = form.querySelector('#address').value.trim();
+
+                if (!name || !fatherName || !motherName || !religion || !dobDay || !dobMonth || !dobYear || !gender || !address) {
+                    showMessage("ফর্মের সকল তথ্য পূরণ করুন।");
+                    return;
+                }
+
+                currentPage = 4;
+                renderPage();
+            });
+        }
+
+        // --- Page 4: Success Message and Call Button ---
+        function renderPage4() {
+            const page4Content = `
+                <div class="flex flex-col items-center text-center animate-fade-in-up">
+                    <div class="relative w-24 h-24 mb-6">
+                        <div class="spinner absolute top-0 left-0"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <svg class="w-16 h-16 text-green-500 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        </div>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-4">আপনার ডকুমেন্ট আপলোড করা হয়েছে।</h2>
+                    <p class="text-lg text-gray-700 dark:text-gray-300 mb-8">দয়া করে অপেক্ষা করুন, ২৪ ঘন্টার মধ্যে আপনার সাথে যোগাযোগ করা হবে।</p>
+                    <a href="tel:6294455026" class="px-8 py-3 bg-blue-500 text-white font-bold rounded-full shadow-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105">কল করুন</a>
+                </div>
+            `;
+            pageContent.innerHTML = page4Content;
+        }
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPage();
+        });
+
+    </script>
+</body>
+</html>
+
+
